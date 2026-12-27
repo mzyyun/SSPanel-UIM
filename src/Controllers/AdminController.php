@@ -39,6 +39,9 @@ final class AdminController extends BaseController
 
         return $response->write(
             $this->view()
+                ->assign('pool_members', \App\Services\DB::table('traffic_pool')->where('id', 1)->value('members'))
+                ->assign('pool_usage', round(\App\Services\DB::table('node')->sum('node_bandwidth') / 1e12, 3))
+                ->assign('pool_next', gmdate('Y-m-d H:i', \App\Services\TrafficPool::window(time())[1]))
                 ->assign('today_income', $today_income)
                 ->assign('yesterday_income', $yesterday_income)
                 ->assign('this_month_income', $this_month_income)

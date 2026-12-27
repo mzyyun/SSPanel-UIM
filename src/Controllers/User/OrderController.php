@@ -67,7 +67,7 @@ final class OrderController extends BaseController
 
         $product = (new Product())->where('id', $product_id)->first();
 
-        if ($product === null) {
+        if ($product === null || ! $product->isPoolPlan()) {
             return $response->withRedirect('/user/product');
         }
 
@@ -109,7 +109,7 @@ final class OrderController extends BaseController
 
         $running = $order->status === 'activated' && $order->product_type === 'tabp';
         $ends_at = $running ? Tools::toDateTime(PlanTime::endOf($order)) : '';
-        $next_reset = $running && PlanTime::periodOf($this->user)?->id === $order->id ? PlanTime::nextReset($this->user) : null;
+        $next_reset = $running && PlanValue::current($this->user)?->id === $order->id ? PlanTime::nextReset($this->user) : null;
         $resets_at = $next_reset === null ? '' : Tools::toDateTime($next_reset);
         $can_renew = ! in_array($order->status, ['expired', 'cancelled'], true)
             && (new Product())->find($order->product_id)?->canAutoRenew() === true;

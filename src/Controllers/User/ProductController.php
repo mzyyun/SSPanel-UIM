@@ -21,7 +21,8 @@ final class ProductController extends BaseController
      */
     public function index(ServerRequest $request, Response $response, array $args): ResponseInterface
     {
-        $products = (new Product())->where('status', 1)->orderBy('display_order')->orderBy('id')->get();
+        $products = (new Product())->where('status', 1)->orderBy('display_order')->orderBy('id')->get()
+            ->filter(static fn (Product $product): bool => $product->isPoolPlan());
 
         foreach ($products as $product) {
             $product->content = $product->content();

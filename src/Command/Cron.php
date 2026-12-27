@@ -82,16 +82,15 @@ EOL;
             Job::everyRun('plan_renewal', CronService::renewPlans(...)),
             // A plan ends before the next one starts, both in one run.
             Job::everyRun('plan_expiry', CronService::expirePlans(...)),
-            Job::everyRun('plan_traffic_reset', CronService::resetPlanTraffic(...)),
             Job::everyRun('order_activation', CronService::processOrderActivation(...)),
             Job::everyRun('expired_class', CronService::expirePaidUserAccount(...)),
+            Job::everyRun('traffic_pool', static fn () => \App\Services\TrafficPool::run()),
             Job::everyRun('usage_limit_notice', CronService::sendPaidUserUsageLimitNotification(...)),
             Job::everyRun('node_ip', CronService::updateNodeIp(...)),
             Config::obtain('enable_detect_offline') ? Job::everyRun('offline_node', CronService::detectNodeOffline(...)) : null,
             $on('expire_remind_days') ? Job::daily('expire_remind', 11, 30, ExpiryReminder::send(...)) : null,
             $on('ticket_auto_close_days') ? Job::hourly('unanswered_ticket', Tickets::closeUnanswered(...)) : null,
             $daily('clean_db', CronService::cleanDb(...)),
-            $daily('node_bandwidth_reset', CronService::resetNodeBandwidth(...)),
             $daily('free_user_bandwidth_reset', CronService::resetFreeUserBandwidth(...)),
             $daily('daily_traffic_report', CronService::sendDailyTrafficReport(...)),
             $on('enable_detect_inactive_user')

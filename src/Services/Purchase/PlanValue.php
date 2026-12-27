@@ -29,8 +29,6 @@ use function time;
 final class PlanValue
 {
     private const DAY = 86400;
-    // A value of purchase_resets_traffic, which is 0 where a plan adds its traffic, and 1 where it starts over.
-    private const DAYS_ONLY = 2;
 
     /**
      * The order that the plan of the user runs by.
@@ -45,9 +43,7 @@ final class PlanValue
      */
     public static function resettable(User $user): ?Product
     {
-        $product = $user->class > 0 && self::daysLeft($user) > 0 ? Product::query()->find(self::current($user)?->product_id) : null;
-
-        return $product?->content()->reset_price === null ? null : $product;
+        return null;
     }
 
     /**
@@ -73,7 +69,7 @@ final class PlanValue
      */
     public static function onlyExtends(User $user, Order $next): bool
     {
-        return Config::obtain('purchase_resets_traffic') === self::DAYS_ONLY && $next->product_type === 'tabp' && $next->activate_mode === 'now'
+        return $next->product_type === 'tabp' && $next->activate_mode === 'now'
             && $user->class > 0 && $user->class === $next->content()->class && self::daysLeft($user) > 0 && ! self::isEndedBy($user, $next)
             // A class that no order gave has no traffic of a plan to go on with.
             && self::current($user) !== null;

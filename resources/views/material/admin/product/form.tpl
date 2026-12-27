@@ -75,7 +75,7 @@
                         </div>
                         <div class="form-group form-group-label" id="bandwidth_option">
                             <label class="floating-label required" for="bandwidth">可用流量（GB）</label>
-                            <input class="form-control maxwidth-edit" id="bandwidth" type="text"
+                            <input class="form-control maxwidth-edit" title="共享年付套餐由流量池分配，固定流量无效" id="bandwidth" type="text"
                                    value="{$content->bandwidth|default:''}">
                         </div>
                         <div class="form-group form-group-label" id="reset_days_option">

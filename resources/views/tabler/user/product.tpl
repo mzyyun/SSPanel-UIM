@@ -100,8 +100,7 @@
                                                             <div class="list-group-item">
                                                                 <div class="row align-items-center">
                                                                     <div class="col text-truncate">
-                                                                        <div class="text-reset d-block">{$tabp->content->bandwidth}
-                                                                            GB{if $tabp->content->reset_days > 0} / {$tabp->content->reset_days} 天{/if}
+                                                                        <div class="text-reset d-block">每月 12 日平分
                                                                         </div>
                                                                         <div class="d-block text-secondary text-truncate mt-n1">
                                                                             可用流量

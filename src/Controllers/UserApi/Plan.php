@@ -59,7 +59,7 @@ final readonly class Plan
      */
     public static function forSale(Product $product): bool
     {
-        return $product->type === 'tabp' && $product->status === 1 && array_filter(
+        return $product->isPoolPlan() && $product->status === 1 && array_filter(
             [Periods::RESET => null] + Periods::prices($product),
             static fn (?int $price): bool => $price !== null
         ) !== [];
@@ -121,7 +121,7 @@ final readonly class Plan
             'ip_limit' => $this->user->node_iplimit,
         ]));
 
-        return self::describe(
+        return ['transfer_enable' => (int) round(Tools::bToGB($this->user->transfer_enable))] + self::describe(
             $this->id(),
             $this->order->product_name ?? '等级 ' . $this->user->class,
             $content,
@@ -134,7 +134,7 @@ final readonly class Plan
     {
         return implode('，', array_filter([
             ...$content->highlights(),
-            '流量 ' . $content->bandwidth . ' GB',
+            '共享流量，每月 12 日 00:00 UTC 重置',
             '等级 ' . $content->class,
             $content->speed_limit ? '限速 ' . $content->speed_limit . ' Mbps' : '',
             $content->ip_limit ? '最多 ' . $content->ip_limit . ' 台设备同时在线' : '',

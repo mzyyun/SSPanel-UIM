@@ -180,12 +180,10 @@ final class Cron
 
     public static function expirePaidUserAccount(): void
     {
-        $traffic = Config::obtain('class_expire_reset_traffic') >= 0 ? Config::obtain('class_expire_reset_traffic') : null;
-        $text = '你好，系统发现你的账号等级已经过期了。'
-            . ($traffic === null ? '' : '流量已经被重置为' . $traffic . 'GB。');
+        $text = '你的会员已到期，服务已暂停。';
 
         foreach (Entitlement::ended() as $id) {
-            if (Entitlement::end($id, $traffic)) {
+            if (Entitlement::end($id)) {
                 self::tellUser($id, '你的账号等级已经过期了', $text);
             }
         }
@@ -321,15 +319,6 @@ final class Cron
         echo Tools::toDateTime(time()) . ' 订单到期处理完成' . PHP_EOL;
     }
 
-    public static function resetPlanTraffic(): void
-    {
-        self::each('订单', PlanTime::resets(), static function (int $id): void {
-            self::tellBuyer($id, Purchase::reset($id));
-        });
-
-        echo Tools::toDateTime(time()) . ' 套餐流量重置完成' . PHP_EOL;
-    }
-
     public static function processOrderActivation(): void
     {
         self::each('订单', Purchase::ordersIn('pending_activation'), static function (int $id): void {
@@ -359,13 +348,6 @@ final class Cron
         InviteCode::query()->whereIn('user_id', $inactive)->delete();
 
         echo Tools::toDateTime(time()) . ' Successfully removed inactive user\'s Link and Invite' . PHP_EOL;
-    }
-
-    public static function resetNodeBandwidth(DateTimeImmutable $day): void
-    {
-        (new Node())->where('bandwidthlimit_resetday', (int) $day->format('j'))->update(['node_bandwidth' => 0]);
-
-        echo Tools::toDateTime(time()) . ' 重设节点流量完成' . PHP_EOL;
     }
 
     public static function resetTodayBandwidth(): void

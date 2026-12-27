@@ -54,7 +54,7 @@
                                 {if $product->type === 'tabp' || $product->type === 'bandwidth'}
                                     <tr>
                                         <td>可用流量</td>
-                                        <td class="text-end">{$product->content->bandwidth} GB</td>
+                                        <td class="text-end">每月 12 日 00:00 UTC 平分 1045 TB，月中加入按剩余时间折算，人数变化时调整额度</td>
                                     </tr>
                                 {/if}
                                 {if $product->content->reset_days > 0}
@@ -148,7 +148,7 @@
                                     <input id="auto-renew" class="form-check-input" type="checkbox" checked>
                                     <span class="form-check-label">到期用余额自动续费</span>
                                 </label>
-                                <p>自动续费时，流量换成这个套餐的量，没用完的作废。</p>
+                                <p>续费只延长会员期限，流量按统一周期重置。</p>
                             {/if}
                             {if $stops_renewal}
                                 <p>付款后，你其他订单的自动续费会关闭，想留着可以到订单页再打开。</p>

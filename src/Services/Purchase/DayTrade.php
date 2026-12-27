@@ -36,9 +36,7 @@ final readonly class DayTrade
      */
     public static function offer(User $user): ?self
     {
-        $order = Config::obtain('enable_day_trade') ? PlanTime::periodOf($user) : null;
-
-        return $order === null ? null : self::within($order, $user);
+        return null;
     }
 
     /**

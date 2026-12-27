@@ -64,8 +64,6 @@ final class Periods
             }
         }
 
-        $reset_price = $product?->content()->reset_price;
-
-        return [self::RESET => $reset_price === null ? null : Base::cents($reset_price)] + $prices;
+        return $prices;
     }
 }

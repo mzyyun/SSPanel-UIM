@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\DB;
 use App\Services\DynamicRate;
 use App\Services\Extension;
+use App\Services\TrafficPool;
 use App\Utils\DetectRegex;
 use App\Utils\Tools;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,35 +47,18 @@ final class NodeService
 
     public static function usersOf(Node $node): Builder
     {
-        return User::query()->where(
-            'account_standing',
-            'active'
-        )->where(
-            static function ($query): void {
-                $query->where('class_expire', '>', date('Y-m-d H:i:s'));
-
-                if (Config::obtain('free_node_access')) {
-                    $query->orWhere('class', 0);
-                }
-            }
-        )->where(
-            static function ($query) use ($node): void {
-                $query->where('class', '>=', $node->node_class)
-                    ->where(static function ($query) use ($node): void {
-                        if ($node->node_group !== 0) {
-                            $query->where('node_group', $node->node_group);
-                        }
-                    });
-            }
-        )->orWhere(
-            'is_admin',
-            1
-        );
+        return User::query()->where('account_standing', 'active')
+            ->where('class_expire', '>', date('Y-m-d H:i:s'))
+            ->where('class', '>=', max(1, $node->node_class))
+            ->whereIn('id', DB::table('traffic_grants')
+                ->where('cycle', TrafficPool::window(time())[0])
+                ->where('active', 1)->select('user_id'))
+            ->when($node->node_group !== 0, static fn ($query) => $query->where('node_group', $node->node_group));
     }
 
     public static function nodesOf(User $user, bool $all_classes = false): Builder
     {
-        $query = Node::query()->where('type', 1);
+        $query = Node::query()->where('type', 1)->where('node_bandwidth', '<', TrafficPool::BUDGET);
 
         if (! $all_classes) {
             $query->where('node_class', '<=', $user->class);
@@ -110,7 +94,8 @@ final class NodeService
     {
         self::beat($node);
 
-        if ($node->node_bandwidth_limit !== 0 && $node->node_bandwidth_limit <= $node->node_bandwidth) {
+        if ($node->node_bandwidth >= TrafficPool::BUDGET
+            || ($node->node_bandwidth_limit !== 0 && $node->node_bandwidth_limit <= $node->node_bandwidth)) {
             return [];
         }
 
@@ -132,12 +117,7 @@ final class NodeService
 
         foreach ($users as $user) {
             if ($user->transfer_enable <= $user->u + $user->d) {
-                if (! Config::obtain('keep_connect')) {
-                    continue;
-                }
-
-                // 流量耗尽用户限速至 1Mbps
-                $user->node_speedlimit = 1;
+                continue;
             }
 
             if ($user->node_iplimit !== 0) {

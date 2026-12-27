@@ -8,6 +8,7 @@
     </div>
     <div class="container">
         <section class="content-inner margin-top-no">
+            <div class="card"><div class="card-main card-body"><div class="card-inner">共享年费会员 · 每月 12 日 00:00 UTC 重置，按有效会员人数平分 1045 TB。月中加入按剩余时间折算，人数变化会调整额度，续费不清零。</div></div></div>
             <div class="ui-card-wrap">
                 <div class="col-xx-12 col-xs-6 col-lg-3">
                     <div class="card user-info">
@@ -181,7 +182,7 @@
                                     </div>
                                 </div>
                             {/if}
-                            {if $public_setting['enable_checkin']}
+                            {if $user_class === 0 && $public_setting['enable_checkin']}
                                 <div class="card-inner margin-bottom-no">
                                     <p class="card-heading"><i class="icon icon-md">account_circle</i> 签到</p>
                                     <p>

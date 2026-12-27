@@ -49,9 +49,17 @@ final class Product extends Model
         return Content::read($this->content);
     }
 
+    public function isPoolPlan(): bool
+    {
+        $plan = $this->content();
+
+        return $this->type === 'tabp' && $plan->class > 0 && $plan->time === 365
+            && $plan->class_time === 365 && $plan->periods === [] && $plan->reset_days === 0;
+    }
+
     public function canAutoRenew(): bool
     {
-        return $this->type === 'tabp' && $this->content()->auto_renew;
+        return $this->isPoolPlan() && $this->content()->auto_renew;
     }
 
     /**

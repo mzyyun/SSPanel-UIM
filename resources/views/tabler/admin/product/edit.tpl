@@ -121,7 +121,7 @@
                             <div id="bandwidth_option" class="form-group mb-3 row">
                                 <label class="form-label col-3 col-form-label required">可用流量 (GB)</label>
                                 <div class="col">
-                                    <input id="bandwidth" type="text" class="form-control"
+                                    <input title="共享年付套餐由流量池分配，固定流量无效" id="bandwidth" type="text" class="form-control"
                                            value="{$content->bandwidth}">
                                 </div>
                             </div>

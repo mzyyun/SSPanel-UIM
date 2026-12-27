@@ -8,6 +8,7 @@
     </div>
     <div class="container">
         <section class="content-inner margin-top-no">
+            <div class="card"><div class="card-main card-body"><div class="card-inner">共享流量池 · {$pool_members} 名会员 · 节点已用 {$pool_usage} / 1100 TB · 预留 55 TB（5%） · 下次重置 {$pool_next} UTC</div></div></div>
             <div class="card margin-bottom-no">
                 <div class="card-main">
                     <div class="card-inner">

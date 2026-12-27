@@ -19,7 +19,7 @@
                     <div class="shop-price">{$product->price}</div>
                     <div class="shop-tat">
                         {if $product->type === 'tabp'}
-                            {if $product->content->reset_days > 0}每 {$product->content->reset_days} 天都有 {/if}{$product->content->bandwidth} GB / {$product->content->time} 天
+                            共享流量 / 365 天
                         {elseif $product->type === 'time'}
                             {$product->content->time} 天
                         {else}
@@ -80,7 +80,7 @@
                         {/if}
                         <div class="card-tag tag-orange">¥ {$product->price}</div>
                         {if $product->type !== 'time'}
-                            <div class="card-tag tag-cyan">{$product->content->bandwidth} GB</div>
+                            <div class="card-tag tag-cyan">按月平分</div>
                         {/if}
                         {if $product->type !== 'bandwidth'}
                             <div class="card-tag tag-blue">{$product->content->time} 天</div>

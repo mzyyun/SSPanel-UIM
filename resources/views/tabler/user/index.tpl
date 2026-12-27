@@ -121,6 +121,7 @@
 
 <div class="page-wrapper">
     <div class="container-xl">
+            <div class="card"><div class="card-main card-body"><div class="card-inner">共享年费会员 · 每月 12 日 00:00 UTC 重置，按有效会员人数平分 1045 TB。月中加入按剩余时间折算，人数变化会调整额度，续费不清零。</div></div></div>
         <div class="page-header d-print-none text-white">
             <div class="row align-items-center">
                 <div class="col">
@@ -376,7 +377,7 @@
                         {/if}
                     </div>
                 </div>
-                {if $public_setting['enable_checkin']}
+                {if $user_class === 0 && $public_setting['enable_checkin']}
                 <div class="col-lg-6 col-sm-12">
                     <div class="card">
                         <div class="card-stamp">

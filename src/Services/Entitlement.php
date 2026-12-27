@@ -72,24 +72,16 @@ final class Entitlement
     }
 
     /**
-     * @param bool $anew whether the traffic starts over at that of the plan, or the plan adds to it
      * @param bool $adds_days whether the days of the same class that are left stay with the user
      */
-    public static function applyPlan(User $user, Content $content, bool $anew, bool $adds_days = true): void
+    public static function applyPlan(User $user, Content $content, bool $adds_days = true): void
     {
-        if ($anew) {
-            self::startTraffic($user, $content->bandwidth);
-        } else {
-            $user->transfer_enable += Tools::gbToB($content->bandwidth);
+        // The pool grants new accounts traffic on the next cron run.
+        if ($user->class <= 0) {
+            $user->transfer_enable = 0;
         }
 
         self::applyClass($user, $content, $adds_days);
-        $user->save();
-    }
-
-    public static function resetTraffic(User $user, Content $content): void
-    {
-        self::startTraffic($user, $content->bandwidth);
         $user->save();
     }
 
@@ -129,7 +121,7 @@ final class Entitlement
 
     public static function addTraffic(int $user_id, int $bytes): void
     {
-        User::query()->whereKey($user_id)->increment('transfer_enable', $bytes);
+        User::query()->whereKey($user_id)->where('class', 0)->increment('transfer_enable', $bytes);
     }
 
     /**
@@ -138,7 +130,7 @@ final class Entitlement
     public static function checkIn(int $user_id, int $bytes): bool
     {
         return User::query()->whereKey($user_id)
-            ->where('is_shadow_banned', 0)
+            ->where('class', 0)->where('is_shadow_banned', 0)
             ->where(static function (Builder $query): void {
                 $query->where('last_check_in_time', '<', strtotime('today'))
                     ->orWhere('last_check_in_time', '>=', strtotime('tomorrow'));
@@ -160,22 +152,17 @@ final class Entitlement
 
     /**
      * Takes away a class that has ended.
-     *
-     * @param int|float|null $traffic the GB to start over with, null to leave the traffic alone
      */
-    public static function end(int $user_id, int|float|null $traffic): bool
+    public static function end(int $user_id): bool
     {
-        return DB::connection()->transaction(static function () use ($user_id, $traffic): bool {
+        return DB::connection()->transaction(static function () use ($user_id): bool {
             $user = User::findLocked($user_id);
 
             if ($user === null || $user->class <= 0 || strtotime($user->class_expire) >= time()) {
                 return false;
             }
 
-            if ($traffic !== null) {
-                self::startTraffic($user, $traffic);
-            }
-
+            $user->transfer_enable = 0;
             $user->class = 0;
             $user->save();
 

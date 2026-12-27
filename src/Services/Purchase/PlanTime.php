@@ -78,7 +78,7 @@ final class PlanTime
      */
     public static function nextReset(User $user): ?int
     {
-        $at = self::periodOf($user)?->next_reset_at;
+        $at = $user->class > 0 ? \App\Services\TrafficPool::window(time())[1] : null;
 
         return $at === null || $at >= strtotime($user->class_expire) ? null : $at;
     }

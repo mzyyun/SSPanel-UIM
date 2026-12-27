@@ -94,7 +94,7 @@
                             <div id="time_option" class="form-group mb-3 row">
                                 <label class="form-label col-3 col-form-label required">商品时长 (天)</label>
                                 <div class="col">
-                                    <input id="time" type="text" class="form-control" value="">
+                                    <input id="time" type="text" class="form-control" value="365">
                                 </div>
                             </div>
                             <div id="class_option" class="form-group mb-3 row">
@@ -106,13 +106,13 @@
                             <div id="class_time_option" class="form-group mb-3 row">
                                 <label class="form-label col-3 col-form-label required">等级时长 (天)</label>
                                 <div class="col">
-                                    <input id="class_time" type="text" class="form-control" value="">
+                                    <input id="class_time" type="text" class="form-control" value="365">
                                 </div>
                             </div>
                             <div id="bandwidth_option" class="form-group mb-3 row">
                                 <label class="form-label col-3 col-form-label required">可用流量 (GB)</label>
                                 <div class="col">
-                                    <input id="bandwidth" type="text" class="form-control" value="">
+                                    <input id="bandwidth" type="text" class="form-control" value=""><small>共享年付套餐由流量池分配，固定流量与重置价格无效。时长和等级时长均填 365，等级大于 0，重置天数填 0，其他周期留空。</small>
                                 </div>
                             </div>
                             <div id="reset_days_option" class="form-group mb-3 row">

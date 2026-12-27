@@ -186,7 +186,17 @@ final class ProductController extends BaseController
         $display_order = $request->getParam('display_order') ?: 0;
 
         try {
-            $content = Content::of($type, (array) $request->getParams());
+            $params = (array) $request->getParams();
+            if ($type === 'tabp') {
+                $params['bandwidth'] = 1; // Compatibility field. Only the pool sets the actual allowance.
+                $params['reset_price'] = 0;
+            }
+            $content = Content::of($type, $params);
+            $product->type = $type;
+            $product->content = $content->toJson($type);
+            if (($request->getParam('status') ?? 1) && ! $product->isPoolPlan()) {
+                throw new Refused('请使用时间流量包，等级大于 0，时长和等级时长均为 365 天，重置天数填 0，其他周期留空');
+            }
 
             if (! is_numeric($price) || $price < 0 || ($stock !== '' && ! is_numeric($stock)) || ! is_numeric($display_order)) {
                 throw new Refused('无效商品数据');
@@ -198,10 +208,8 @@ final class ProductController extends BaseController
             ]);
         }
 
-        $product->type = $type;
         $product->name = $request->getParam('name') ?? '';
         $product->price = $price;
-        $product->content = $content->toJson($type);
         $product->limit = json_encode([
             'class_required' => $request->getParam('class_required') ?? '',
             'node_group_required' => $request->getParam('node_group_required') ?? '',

@@ -23,7 +23,6 @@ use Throwable;
 use function bccomp;
 use function bcsub;
 use function count;
-use function intdiv;
 use function json_decode;
 use function json_encode;
 use function max;
@@ -76,6 +75,9 @@ final class Purchase
             }
 
             $period = $product->period($days) ?? throw new Refused('这个周期已经不卖了，请刷新页面重新选');
+            if (! $product->isPoolPlan()) {
+                throw new Refused('共享流量池仅支持 365 天的付费等级套餐');
+            }
             $quote = Quote::of($user, $product, $period, $coupon_code);
             self::checkProductLimit($user, $product);
 
@@ -496,7 +498,7 @@ final class Purchase
             $user = User::findLocked($order->user_id);
             $product = Product::findLocked($order->product_id);
 
-            if ($user === null || $product?->canAutoRenew() !== true) {
+            if ($user === null || $product?->canAutoRenew() !== true || $order->content()->time !== 365) {
                 $order->auto_renew = 0;
                 $order->save();
 
@@ -536,47 +538,6 @@ final class Purchase
                 $user->id,
                 '续费成功',
                 '你好，系统已经为你自动续费 ' . self::lineOf($product, $period) . '，金额 ' . $period->price . ' 元。'
-            );
-        }, 3);
-    }
-
-    /**
-     * Starts the next traffic period of a plan, however many were missed.
-     */
-    public static function reset(int $order_id): ?Notice
-    {
-        return DB::connection()->transaction(static function () use ($order_id): ?Notice {
-            $order = Order::findLocked($order_id);
-            $now = time();
-
-            if ($order === null || $order->next_reset_at === 0 || $order->next_reset_at > $now) {
-                return null;
-            }
-
-            $user = User::findLocked($order->user_id);
-            $content = $order->content();
-
-            if (PlanTime::periodsEnded($order, $user !== null && strtotime($user->class_expire) > $now)) {
-                $order->next_reset_at = 0;
-                $order->save();
-
-                return null;
-            }
-
-            $period = $content->reset_days * 86400;
-            $order->next_reset_at += (intdiv($now - $order->next_reset_at, $period) + 1) * $period;
-            $order->save();
-
-            if ($user === null || PlanTime::periodOf($user)?->id !== $order->id) {
-                return null;
-            }
-
-            Entitlement::resetTraffic($user, $content);
-
-            return new Notice(
-                $user->id,
-                '流量重置通知',
-                '你好，你购买的 ' . $order->product_name . ' 进入新的周期，流量已经被重置为 ' . $content->bandwidth . 'GB。'
             );
         }, 3);
     }
@@ -890,19 +851,11 @@ final class Purchase
     private static function start(Order $order, ?int $from = null, bool $renewal = false): bool
     {
         $user = User::findLocked($order->user_id);
-        $goes_on = $user !== null && ! $renewal && PlanValue::onlyExtends($user, $order) ? PlanTime::periodOf($user) : null;
-
         if ($user === null || ! self::fulfil($order, $user, $renewal)) {
             return false;
         }
 
         self::moveTo($order, 'activated', $from);
-        $reset_days = $order->content()->reset_days;
-
-        if ($reset_days > 0) {
-            $order->next_reset_at = $goes_on->next_reset_at ?? $order->update_time + $reset_days * 86400;
-            $order->save();
-        }
 
         return true;
     }
@@ -925,14 +878,7 @@ final class Purchase
                     return Entitlement::addTime($user, $content);
                 }
 
-                Entitlement::applyPlan(
-                    $user,
-                    $content,
-                    $renewal
-                        || ($ends && Config::obtain('plan_change') !== 'stack')
-                        || Config::obtain('purchase_resets_traffic') !== 0,
-                    ! $ends
-                );
+                Entitlement::applyPlan($user, $content, ! $ends);
 
                 return true;
             case 'time':
